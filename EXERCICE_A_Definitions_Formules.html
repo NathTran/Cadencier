@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion du Rayon Conserves - FICHIER A - Netto</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        header { background: linear-gradient(135deg, #FED100 0%, #FFB800 100%); padding: 30px; text-align: center; border-bottom: 4px solid #E60012; }
+        header h1 { color: #E60012; font-size: 2em; margin-bottom: 10px; text-transform: uppercase; }
+        .timer { background: #E60012; color: white; padding: 10px 20px; border-radius: 20px; display: inline-block; margin-top: 10px; font-size: 1.2em; font-weight: bold; }
+        .progress-bar { background: #e0e0e0; height: 30px; border-radius: 15px; overflow: hidden; margin: 20px 0; }
+        .progress-fill { background: linear-gradient(90deg, #4CAF50, #8BC34A); height: 100%; width: 0%; transition: width 0.5s; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .content { padding: 30px; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        h2 { color: #E60012; font-size: 1.8em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #FED100; }
+        h3 { color: #667eea; margin: 20px 0 10px 0; }
+        .time-indicator { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; margin-bottom: 20px; border-radius: 5px; font-weight: bold; color: #856404; }
+        .definition-box { background: #f8f9fa; border-left: 5px solid #667eea; padding: 20px; margin: 15px 0; border-radius: 5px; line-height: 1.8; }
+        .definition-box strong { color: #E60012; font-size: 1.1em; display: block; margin-bottom: 10px; }
+        select.drop-select { min-width: 200px; padding: 8px 12px; border: 2px solid #667eea; border-radius: 5px; background: white; font-size: 1em; cursor: pointer; margin: 0 5px; }
+        select.drop-select.correct { border-color: #4CAF50; background: #e8f5e9; }
+        select.drop-select.error { border-color: #f44336; background: #ffebee; }
+        .formula-box { background: #fff9e6; border: 2px solid #FED100; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .formula-box h3 { color: #E60012; margin-bottom: 15px; }
+        .formula { font-size: 1.3em; font-weight: bold; color: #333; margin: 10px 0; }
+        .validate-button { background: #4CAF50; color: white; padding: 15px 40px; border: none; border-radius: 25px; font-size: 1.2em; cursor: pointer; display: block; margin: 30px auto; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3); font-weight: bold; transition: all 0.3s; }
+        .validate-button:hover { background: #45a049; transform: translateY(-2px); }
+        .next-button { background: #E60012; color: white; padding: 15px 40px; border: none; border-radius: 25px; font-size: 1.2em; cursor: pointer; display: none; margin: 30px auto; font-weight: bold; transition: all 0.3s; }
+        .next-button:hover { background: #c40010; }
+        .result-message { padding: 20px; border-radius: 10px; margin: 20px 0; text-align: center; font-size: 1.2em; font-weight: bold; display: none; }
+        .result-message.success { background: #d4edda; border: 2px solid #4CAF50; color: #155724; }
+        .result-message.error { background: #f8d7da; border: 2px solid #f44336; color: #721c24; }
+        .print-button { background: #E60012; color: white; padding: 15px 40px; border: none; border-radius: 25px; font-size: 1.1em; cursor: pointer; display: block; margin: 30px auto; transition: all 0.3s; }
+        .print-button:hover { background: #c40010; }
+        .note { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        .recap-box { background: white; padding: 30px; border-radius: 10px; margin: 20px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        @media print { 
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; }
+            .validate-button, .next-button, .timer, .progress-bar, .print-button, .time-indicator { display: none !important; }
+            .section { display: block !important; page-break-after: always; }
+            .result-message { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏪 Gestion du Rayon Conserves - FICHIER A</h1>
+            <p>CAP Équipier Polyvalent du Commerce</p>
+            <p style="margin-top: 10px; font-size: 1.1em;"><strong>PARTIE 1/2 : Définitions et Formules</strong></p>
+            <div class="timer">⏱️ Temps estimé : 35 minutes</div>
+        </header>
+        
+        <div style="padding: 20px; background: white;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar">0%</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- PARTIE 0 -->
+            <div class="section active" id="section0">
+                <h2>🎯 Partie 0 : Comprendre les bases (10 minutes)</h2>
+                <div class="time-indicator">⏱️ Temps conseillé : 10 minutes</div>
+                
+                <p style="margin-bottom: 20px; font-size: 1.1em;">
+                    <strong>Consigne :</strong> Choisissez les bons mots dans les menus déroulants pour compléter les définitions.
+                </p>
+                
+                <div style="background: #e8f4f8; padding: 25px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">🏪 Imaginons le rayon des conserves de légumes...</h3>
+                    <div style="text-align: center; background: white; padding: 20px; border-radius: 8px;">
+                        <div style="font-size: 3em;">📦📦📦📦📦📦📦📦📦📦</div>
+                        <p style="margin-top: 10px; color: #666;">Votre rayon avec des boîtes de conserve</p>
+                    </div>
+                </div>
+                
+                <div class="definition-box">
+                    <strong>1. Le Stock Maximum</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q0_1" data-answer="la quantité totale">
+                        <option value="">-- Choisir --</option>
+                        <option value="la quantité totale">la quantité totale</option>
+                        <option value="ce qu'il te reste">ce qu'il te reste</option>
+                        <option value="le nombre de produits vendus">le nombre de produits vendus</option>
+                    </select>
+                    que ton rayon peut contenir (le 
+                    <select class="drop-select" id="q0_2" data-answer="plein">
+                        <option value="">-- Choisir --</option>
+                        <option value="plein">plein</option>
+                        <option value="niveau optimal">niveau optimal</option>
+                        <option value="seuil d'alarme">seuil d'alarme</option>
+                    </select>
+                    ).<br><br>
+                    <strong>Exemple :</strong> Mon rayon peut contenir <strong>au maximum 120 boîtes</strong> → Stock maximum = 120
+                </div>
+                
+                <div class="definition-box">
+                    <strong>2. Le Stock Disponible</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q0_3" data-answer="ce qu'il te reste">
+                        <option value="">-- Choisir --</option>
+                        <option value="ce qu'il te reste">ce qu'il te reste</option>
+                        <option value="la quantité totale">la quantité totale</option>
+                        <option value="ce que tu dois ajouter">ce que tu dois ajouter</option>
+                    </select>
+                    au moment où tu fais ton cadencier.<br><br>
+                    <strong>Exemple :</strong> J'ai compté, <strong>il me reste 33 boîtes</strong> → Stock disponible = 33
+                </div>
+                
+                <div class="definition-box">
+                    <strong>3. La Quantité à Commander</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q0_4" data-answer="ce que tu dois ajouter">
+                        <option value="">-- Choisir --</option>
+                        <option value="ce que tu dois ajouter">ce que tu dois ajouter</option>
+                        <option value="ce qu'il te reste">ce qu'il te reste</option>
+                        <option value="la quantité totale">la quantité totale</option>
+                    </select>
+                    pour revenir au 
+                    <select class="drop-select" id="q0_5" data-answer="niveau optimal">
+                        <option value="">-- Choisir --</option>
+                        <option value="niveau optimal">niveau optimal</option>
+                        <option value="plein">plein</option>
+                        <option value="seuil d'alarme">seuil d'alarme</option>
+                    </select>
+                    .<br><br>
+                    <strong>Exemple :</strong> Je peux mettre 120 max, j'en ai 33 → <strong>Je commande 87 boîtes</strong> (120 - 33 = 87)
+                </div>
+                
+                <div class="definition-box">
+                    <strong>4. Le Stock Minimum (ou Stock d'Alerte)</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q0_6" data-answer="le seuil d'alarme">
+                        <option value="">-- Choisir --</option>
+                        <option value="le seuil d'alarme">le seuil d'alarme</option>
+                        <option value="la quantité totale">la quantité totale</option>
+                        <option value="ce qu'il te reste">ce qu'il te reste</option>
+                    </select>
+                    en dessous duquel 
+                    <select class="drop-select" id="q0_7" data-answer="tu dois commander">
+                        <option value="">-- Choisir --</option>
+                        <option value="tu dois commander">tu dois commander</option>
+                        <option value="tu peux arrêter">tu peux arrêter</option>
+                        <option value="c'est optimal">c'est optimal</option>
+                    </select>
+                    .<br><br>
+                    <strong>Exemple :</strong> Mon stock minimum est fixé à <strong>30 boîtes</strong> → Si j'ai 30 ou moins, je commande !
+                </div>
+                
+                <div class="definition-box">
+                    <strong>5. Les Ventes</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q0_8" data-answer="le nombre de produits vendus">
+                        <option value="">-- Choisir --</option>
+                        <option value="le nombre de produits vendus">le nombre de produits vendus</option>
+                        <option value="la quantité totale">la quantité totale</option>
+                        <option value="ce qu'il te reste">ce qu'il te reste</option>
+                    </select>
+                    sur une 
+                    <select class="drop-select" id="q0_9" data-answer="période donnée">
+                        <option value="">-- Choisir --</option>
+                        <option value="période donnée">période donnée</option>
+                        <option value="journée seulement">journée seulement</option>
+                        <option value="année entière">année entière</option>
+                    </select>
+                    .<br><br>
+                    <strong>Exemple :</strong> Cette semaine, <strong>j'ai vendu 52 boîtes</strong> → Ventes = 52
+                </div>
+                
+                <div class="note">
+                    <strong style="color: #E60012; font-size: 1.1em;">🧮 En résumé visuel :</strong>
+                    <div style="margin-top: 15px; line-height: 2;">
+                        📦 <strong>Stock Maximum</strong> = Le PLEIN du rayon (capacité max)<br>
+                        📊 <strong>Stock Disponible</strong> = Ce qu'il RESTE maintenant<br>
+                        🚨 <strong>Stock Minimum</strong> = Le niveau d'ALERTE<br>
+                        📉 <strong>Ventes</strong> = Ce qui a été VENDU<br>
+                        ➕ <strong>Quantité à commander</strong> = Ce qu'il faut AJOUTER
+                    </div>
+                </div>
+                
+                <div class="result-message" id="result0"></div>
+                <button class="validate-button" onclick="validateSection0()">✓ Valider la Partie 0</button>
+                <button class="next-button" id="next0" onclick="goToSection(1)">Passer à la Partie 1 →</button>
+            </div>
+            
+            <!-- PARTIE 1 -->
+            <div class="section" id="section1">
+                <h2>📚 Partie 1 : Vocabulaire professionnel (15 minutes)</h2>
+                <div class="time-indicator">⏱️ Temps conseillé : 15 minutes</div>
+                
+                <p style="margin-bottom: 20px; font-size: 1.1em;">
+                    <strong>Consigne :</strong> Complétez les définitions professionnelles avec les termes exacts.
+                </p>
+                
+                <div class="definition-box">
+                    <strong>1. Le stock</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q1_1" data-answer="l'ensemble des produits">
+                        <option value="">-- Choisir --</option>
+                        <option value="l'ensemble des produits">l'ensemble des produits</option>
+                        <option value="une partie des produits">une partie des produits</option>
+                        <option value="les produits vendus">les produits vendus</option>
+                    </select>
+                    qui se trouve 
+                    <select class="drop-select" id="q1_2" data-answer="dans le magasin">
+                        <option value="">-- Choisir --</option>
+                        <option value="dans le magasin">dans le magasin</option>
+                        <option value="chez le fournisseur">chez le fournisseur</option>
+                        <option value="en vitrine">en vitrine</option>
+                    </select>
+                    . Il comprend les produits 
+                    <select class="drop-select" id="q1_3" data-answer="en rayon">
+                        <option value="">-- Choisir --</option>
+                        <option value="en rayon">en rayon</option>
+                        <option value="vendus">vendus</option>
+                        <option value="commandés">commandés</option>
+                    </select>
+                    et ceux 
+                    <select class="drop-select" id="q1_4" data-answer="en réserve">
+                        <option value="">-- Choisir --</option>
+                        <option value="en réserve">en réserve</option>
+                        <option value="en vitrine">en vitrine</option>
+                        <option value="périmés">périmés</option>
+                    </select>
+                    .
+                </div>
+                
+                <div class="definition-box">
+                    <strong>2. Le cadencier</strong><br>
+                    C'est un 
+                    <select class="drop-select" id="q1_5" data-answer="outil de planification">
+                        <option value="">-- Choisir --</option>
+                        <option value="outil de planification">outil de planification</option>
+                        <option value="registre de vente">registre de vente</option>
+                        <option value="inventaire">inventaire</option>
+                    </select>
+                    qui permet de prévoir 
+                    <select class="drop-select" id="q1_6" data-answer="les dates de livraison">
+                        <option value="">-- Choisir --</option>
+                        <option value="les dates de livraison">les dates de livraison</option>
+                        <option value="les prix">les prix</option>
+                        <option value="les promotions">les promotions</option>
+                    </select>
+                    et les 
+                    <select class="drop-select" id="q1_7" data-answer="quantités à commander">
+                        <option value="">-- Choisir --</option>
+                        <option value="quantités à commander">quantités à commander</option>
+                        <option value="prix de vente">prix de vente</option>
+                        <option value="marges">marges</option>
+                    </select>
+                    .
+                </div>
+                
+                <div class="definition-box">
+                    <strong>3. La rupture de stock</strong><br>
+                    C'est la situation où 
+                    <select class="drop-select" id="q1_8" data-answer="un produit">
+                        <option value="">-- Choisir --</option>
+                        <option value="un produit">un produit</option>
+                        <option value="le magasin">le magasin</option>
+                        <option value="le rayon">le rayon</option>
+                    </select>
+                    n'est plus 
+                    <select class="drop-select" id="q1_9" data-answer="disponible à la vente">
+                        <option value="">-- Choisir --</option>
+                        <option value="disponible à la vente">disponible à la vente</option>
+                        <option value="en promotion">en promotion</option>
+                        <option value="cher">cher</option>
+                    </select>
+                    . Le client 
+                    <select class="drop-select" id="q1_10" data-answer="ne peut pas acheter">
+                        <option value="">-- Choisir --</option>
+                        <option value="ne peut pas acheter">ne peut pas acheter</option>
+                        <option value="achète plus">achète plus</option>
+                        <option value="est content">est content</option>
+                    </select>
+                    et l'enseigne 
+                    <select class="drop-select" id="q1_11" data-answer="perd une vente">
+                        <option value="">-- Choisir --</option>
+                        <option value="perd une vente">perd une vente</option>
+                        <option value="gagne de l'argent">gagne de l'argent</option>
+                        <option value="économise">économise</option>
+                    </select>
+                    .
+                </div>
+                
+                <div class="definition-box">
+                    <strong>4. La commande de réassort</strong><br>
+                    C'est une commande pour 
+                    <select class="drop-select" id="q1_12" data-answer="réapprovisionner le rayon">
+                        <option value="">-- Choisir --</option>
+                        <option value="réapprovisionner le rayon">réapprovisionner le rayon</option>
+                        <option value="vider le rayon">vider le rayon</option>
+                        <option value="nettoyer le rayon">nettoyer le rayon</option>
+                    </select>
+                    et éviter 
+                    <select class="drop-select" id="q1_13" data-answer="la rupture de stock">
+                        <option value="">-- Choisir --</option>
+                        <option value="la rupture de stock">la rupture de stock</option>
+                        <option value="le surstock">le surstock</option>
+                        <option value="les promotions">les promotions</option>
+                    </select>
+                    . Elle est déclenchée quand 
+                    <select class="drop-select" id="q1_14" data-answer="le stock devient trop bas">
+                        <option value="">-- Choisir --</option>
+                        <option value="le stock devient trop bas">le stock devient trop bas</option>
+                        <option value="le stock est au maximum">le stock est au maximum</option>
+                        <option value="il y a une promotion">il y a une promotion</option>
+                    </select>
+                    .
+                </div>
+                
+                <div class="definition-box">
+                    <strong>5. Le stock minimum</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q1_15" data-answer="la quantité minimale">
+                        <option value="">-- Choisir --</option>
+                        <option value="la quantité minimale">la quantité minimale</option>
+                        <option value="la quantité maximale">la quantité maximale</option>
+                        <option value="la quantité moyenne">la quantité moyenne</option>
+                    </select>
+                    en dessous de laquelle 
+                    <select class="drop-select" id="q1_16" data-answer="il faut commander">
+                        <option value="">-- Choisir --</option>
+                        <option value="il faut commander">il faut commander</option>
+                        <option value="on peut attendre">on peut attendre</option>
+                        <option value="c'est parfait">c'est parfait</option>
+                    </select>
+                    .
+                </div>
+                
+                <div class="definition-box">
+                    <strong>6. Le stock maximum</strong><br>
+                    C'est 
+                    <select class="drop-select" id="q1_17" data-answer="la quantité maximale">
+                        <option value="">-- Choisir --</option>
+                        <option value="la quantité maximale">la quantité maximale</option>
+                        <option value="la quantité minimale">la quantité minimale</option>
+                        <option value="la quantité vendue">la quantité vendue</option>
+                    </select>
+                    que le magasin peut 
+                    <select class="drop-select" id="q1_18" data-answer="stocker">
+                        <option value="">-- Choisir --</option>
+                        <option value="stocker">stocker</option>
+                        <option value="vendre">vendre</option>
+                        <option value="jeter">jeter</option>
+                    </select>
+                    .
+                </div>
+                
+                <div class="result-message" id="result1"></div>
+                <button class="validate-button" onclick="validateSection1()">✓ Valider la Partie 1</button>
+                <button class="next-button" id="next1" onclick="goToSection(2)">Passer à la Partie 2 →</button>
+            </div>
+            
+            <!-- PARTIE 2 -->
+            <div class="section" id="section2">
+                <h2>🧮 Partie 2 : Formules de calcul (10 minutes)</h2>
+                <div class="time-indicator">⏱️ Temps conseillé : 10 minutes</div>
+                
+                <p style="margin-bottom: 20px; font-size: 1.1em;">
+                    <strong>Consigne :</strong> Complétez les formules de gestion de stock.
+                </p>
+                
+                <div class="formula-box">
+                    <h3>Formule n°1 : Calcul du stock disponible</h3>
+                    <div class="formula">
+                        Stock disponible = 
+                        <select class="drop-select" id="q2_1" data-answer="Stock initial">
+                            <option value="">-- Choisir --</option>
+                            <option value="Stock initial">Stock initial</option>
+                            <option value="Stock maximum">Stock maximum</option>
+                            <option value="Stock minimum">Stock minimum</option>
+                        </select>
+                        - 
+                        <select class="drop-select" id="q2_2" data-answer="Ventes">
+                            <option value="">-- Choisir --</option>
+                            <option value="Ventes">Ventes</option>
+                            <option value="Achats">Achats</option>
+                            <option value="Livraisons">Livraisons</option>
+                        </select>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 0.95em;">Cette formule permet de savoir combien de produits il reste après les ventes.</p>
+                </div>
+                
+                <div class="formula-box">
+                    <h3>Formule n°2 : Vérification du besoin de commande</h3>
+                    <div class="formula">
+                        SI Stock disponible ≤ 
+                        <select class="drop-select" id="q2_3" data-answer="Stock minimum">
+                            <option value="">-- Choisir --</option>
+                            <option value="Stock minimum">Stock minimum</option>
+                            <option value="Stock maximum">Stock maximum</option>
+                            <option value="Stock initial">Stock initial</option>
+                        </select>
+                        <br>
+                        ALORS il faut 
+                        <select class="drop-select" id="q2_4" data-answer="passer commande">
+                            <option value="">-- Choisir --</option>
+                            <option value="passer commande">passer commande</option>
+                            <option value="attendre">attendre</option>
+                            <option value="faire l'inventaire">faire l'inventaire</option>
+                        </select>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 0.95em;">C'est la règle d'alerte : dès qu'on atteint le stock minimum, on doit commander.</p>
+                </div>
+                
+                <div class="formula-box">
+                    <h3>Formule n°3 : Calcul de la quantité à commander</h3>
+                    <div class="formula">
+                        Quantité à commander = 
+                        <select class="drop-select" id="q2_5" data-answer="Stock maximum">
+                            <option value="">-- Choisir --</option>
+                            <option value="Stock maximum">Stock maximum</option>
+                            <option value="Stock minimum">Stock minimum</option>
+                            <option value="Stock initial">Stock initial</option>
+                        </select>
+                        - 
+                        <select class="drop-select" id="q2_6" data-answer="Stock disponible">
+                            <option value="">-- Choisir --</option>
+                            <option value="Stock disponible">Stock disponible</option>
+                            <option value="Ventes">Ventes</option>
+                            <option value="Stock minimum">Stock minimum</option>
+                        </select>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 0.95em;">Cette formule permet de calculer combien commander pour revenir au stock maximum.</p>
+                </div>
+                
+                <div class="note">
+                    <strong>📌 À retenir :</strong> Ces 3 formules sont la BASE de la gestion de stock. Elles doivent être parfaitement maîtrisées !
+                </div>
+                
+                <div class="result-message" id="result2"></div>
+                <button class="validate-button" onclick="validateSection2()">✓ Valider la Partie 2</button>
+                <button class="next-button" id="next2" onclick="goToSection(3)">Terminer et voir le récapitulatif →</button>
+            </div>
+            
+            <!-- RÉCAPITULATIF -->
+            <div class="section" id="section3">
+                <h2 style="text-align: center; color: #4CAF50;">🏆 Fichier A terminé !</h2>
+                
+                <div class="recap-box">
+                    <h2 style="color: #E60012; text-align: center; margin-bottom: 30px;">📖 RÉCAPITULATIF - Définitions et Formules</h2>
+                    
+                    <h3 style="color: #667eea;">I. VOCABULAIRE PROFESSIONNEL</h3>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong style="color: #E60012;">Le stock</strong><br>
+                        C'est l'ensemble des produits qui se trouve dans le magasin. Il comprend les produits en rayon et ceux en réserve.
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong style="color: #E60012;">Le cadencier</strong><br>
+                        C'est un outil de planification qui permet de prévoir les dates de livraison et les quantités à commander.
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong style="color: #E60012;">La rupture de stock</strong><br>
+                        C'est la situation où un produit n'est plus disponible à la vente. Le client ne peut pas acheter et l'enseigne perd une vente.
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong style="color: #E60012;">La commande de réassort</strong><br>
+                        C'est une commande pour réapprovisionner le rayon et éviter la rupture de stock.
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong style="color: #E60012;">Le stock minimum</strong><br>
+                        C'est la quantité minimale en dessous de laquelle il faut commander.
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong style="color: #E60012;">Le stock maximum</strong><br>
+                        C'est la quantité maximale que le magasin peut stocker.
+                    </div>
+                    
+                    <h3 style="color: #667eea; margin-top: 40px;">II. LES 3 FORMULES ESSENTIELLES</h3>
+                    
+                    <div style="margin: 20px 0; padding: 20px; background: #fff9e6; border-radius: 5px; border-left: 5px solid #FED100;">
+                        <strong style="color: #E60012; font-size: 1.1em;">Formule 1 : Stock disponible</strong><br>
+                        <div style="font-size: 1.3em; font-weight: bold; margin: 10px 0; text-align: center; background: white; padding: 15px; border-radius: 5px;">
+                            Stock disponible = Stock initial - Ventes
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 20px; background: #fff9e6; border-radius: 5px; border-left: 5px solid #FED100;">
+                        <strong style="color: #E60012; font-size: 1.1em;">Formule 2 : Déclenchement de commande</strong><br>
+                        <div style="font-size: 1.3em; font-weight: bold; margin: 10px 0; text-align: center; background: white; padding: 15px; border-radius: 5px;">
+                            SI Stock disponible ≤ Stock minimum<br>ALORS passer commande
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 20px; background: #fff9e6; border-radius: 5px; border-left: 5px solid #FED100;">
+                        <strong style="color: #E60012; font-size: 1.1em;">Formule 3 : Quantité à commander</strong><br>
+                        <div style="font-size: 1.3em; font-weight: bold; margin: 10px 0; text-align: center; background: white; padding: 15px; border-radius: 5px;">
+                            Quantité à commander = Stock maximum - Stock disponible
+                        </div>
+                    </div>
+                    
+                    <div class="note" style="margin-top: 30px;">
+                        <strong style="color: #E60012;">✅ Prochaine étape :</strong><br>
+                        Passez maintenant au <strong>FICHIER B</strong> pour mettre en pratique ces connaissances avec des exercices de calcul et des cas réels !
+                    </div>
+                </div>
+                
+                <button class="print-button" onclick="window.print()">🖨️ Imprimer le Fichier A en PDF</button>
+                
+                <div style="margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <strong style="color: #E60012;">Informations élève</strong><br>
+                    <p style="margin: 10px 0;">Nom : _________________________________</p>
+                    <p style="margin: 10px 0;">Prénom : _________________________________</p>
+                    <p style="margin: 10px 0;">Classe : _________________________________</p>
+                    <p style="margin: 10px 0;">Date : _________________________________</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentSection = 0;
+        
+        function validateSection0() {
+            let correct = 0;
+            let total = 9;
+            
+            for (let i = 1; i <= 9; i++) {
+                const select = document.getElementById('q0_' + i);
+                const answer = select.getAttribute('data-answer');
+                const value = select.value;
+                
+                if (value === answer) {
+                    select.classList.add('correct');
+                    select.classList.remove('error');
+                    correct++;
+                } else {
+                    select.classList.add('error');
+                    select.classList.remove('correct');
+                }
+            }
+            
+            const resultDiv = document.getElementById('result0');
+            resultDiv.style.display = 'block';
+            
+            if (correct === total) {
+                resultDiv.className = 'result-message success';
+                resultDiv.innerHTML = `🎉 Parfait ! ${correct}/${total} bonnes réponses !`;
+                document.getElementById('next0').style.display = 'block';
+            } else {
+                resultDiv.className = 'result-message error';
+                resultDiv.innerHTML = `❌ ${correct}/${total} bonnes réponses. Corrigez les menus en rouge.`;
+            }
+        }
+        
+        function validateSection1() {
+            let correct = 0;
+            let total = 18;
+            
+            for (let i = 1; i <= 18; i++) {
+                const select = document.getElementById('q1_' + i);
+                const answer = select.getAttribute('data-answer');
+                const value = select.value;
+                
+                if (value === answer) {
+                    select.classList.add('correct');
+                    select.classList.remove('error');
+                    correct++;
+                } else {
+                    select.classList.add('error');
+                    select.classList.remove('correct');
+                }
+            }
+            
+            const resultDiv = document.getElementById('result1');
+            resultDiv.style.display = 'block';
+            
+            if (correct === total) {
+                resultDiv.className = 'result-message success';
+                resultDiv.innerHTML = `🎉 Excellent ! ${correct}/${total} bonnes réponses !`;
+                document.getElementById('next1').style.display = 'block';
+            } else {
+                resultDiv.className = 'result-message error';
+                resultDiv.innerHTML = `❌ ${correct}/${total} bonnes réponses. Corrigez les menus en rouge.`;
+            }
+        }
+        
+        function validateSection2() {
+            let correct = 0;
+            let total = 6;
+            
+            for (let i = 1; i <= 6; i++) {
+                const select = document.getElementById('q2_' + i);
+                const answer = select.getAttribute('data-answer');
+                const value = select.value;
+                
+                if (value === answer) {
+                    select.classList.add('correct');
+                    select.classList.remove('error');
+                    correct++;
+                } else {
+                    select.classList.add('error');
+                    select.classList.remove('correct');
+                }
+            }
+            
+            const resultDiv = document.getElementById('result2');
+            resultDiv.style.display = 'block';
+            
+            if (correct === total) {
+                resultDiv.className = 'result-message success';
+                resultDiv.innerHTML = `🎉 Parfait ! ${correct}/${total} formules correctes !`;
+                document.getElementById('next2').style.display = 'block';
+            } else {
+                resultDiv.className = 'result-message error';
+                resultDiv.innerHTML = `❌ ${correct}/${total} bonnes réponses. Vérifiez les formules en rouge.`;
+            }
+        }
+        
+        function goToSection(sectionNumber) {
+            document.getElementById('section' + currentSection).classList.remove('active');
+            currentSection = sectionNumber;
+            document.getElementById('section' + currentSection).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function updateProgress() {
+            const progress = (currentSection / 3) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+        }
+        
+        updateProgress();
+    </script>
+</body>
+</html>
